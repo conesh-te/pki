@@ -1,0 +1,24 @@
+-- 1. Crear la base de datos
+CREATE DATABASE IF NOT EXISTS pki_db;
+USE pki_db;
+
+-- 2. Crear el usuario (si no existe) y darle permisos
+-- Nota: Asegúrate de usar la misma contraseña que tienes en tu app.py
+CREATE USER IF NOT EXISTS 'ca_user'@'localhost' IDENTIFIED BY 'March2026!';
+GRANT ALL PRIVILEGES ON pki_db.* TO 'ca_user'@'localhost';
+FLUSH PRIVILEGES;
+
+-- 3. Crear la tabla completa con todos los campos
+CREATE TABLE IF NOT EXISTS certs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cn VARCHAR(255),
+    cert_type VARCHAR(50),
+    serial_number VARCHAR(64),
+    fingerprint VARCHAR(128),
+    status ENUM('Válido', 'Revocado') DEFAULT 'Válido',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ou VARCHAR(100),
+    o VARCHAR(100),
+    l VARCHAR(100),
+    c VARCHAR(10)
+);

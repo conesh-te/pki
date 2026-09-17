@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"></head>
+<body class="container mt-5">
+    <div class="card p-4 shadow">
+        <h4 class="text-primary mb-4">Detalles del Certificado</h4>
+        {% for section, data in details.items() %}
+            <h5>{{ section }}</h5>
+            <table class="table table-sm table-bordered mb-4">
+                {% if data is mapping %}
+                    {% for key, val in data.items() %}
+                    <tr><th width="30%">{{ key }}</th><td>{{ val }}</td></tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td>{{ data }}</td></tr>
+                {% endif %}
+            </table>
+        {% endfor %}
+        <a href="/" class="btn btn-secondary">Volver al Inicio</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f4f4; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background-color: #049fd9; color: white; padding: 1rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .nav-link { color: white !important; cursor: pointer; padding: 0 15px; font-weight: 600; }
+        .nav-link:hover { color: #e0e0e0 !important; }
+        .card { border: none; border-radius: 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .content-section { display: none; }
+        .active-section { display: block !important; }
+    </style>
+</head>
+<body class="container mt-5">
+    <nav class="navbar mb-4"><div class="container d-flex justify-content-between"><a class="navbar-brand text-white fw-bold" href="/">Cisco | Internal PKI</a><div class="d-flex"><span class="nav-link" onclick="show('firmar')">Firmar</span><span class="nav-link" onclick="show('generar')">Generar</span><span class="nav-link" onclick="show('visor')">Visor</span><a href="/download/ca" class="btn btn-outline-light btn-sm ms-3">Descargar CA</a></div></div></nav>
+    <div class="alert alert-info text-center">Visitas al portal: <strong>{{ visits }}</strong></div>
+    <div class="row mb-4"><div class="col-4"><div class="card p-3 bg-primary text-white text-center"><h5>Total</h5><h3>{{ stats.total }}</h3></div></div><div class="col-4"><div class="card p-3 bg-success text-white text-center"><h5>Activos</h5><h3>{{ stats.activos }}</h3></div></div><div class="col-4"><div class="card p-3 bg-danger text-white text-center"><h5>Revocados</h5><h3>{{ stats.revocados }}</h3></div></div></div>
+    <div id="firmar" class="content-section card p-4"><h4>Firmar CSR</h4><form action="/sign" method="post" enctype="multipart/form-data"><input type="file" name="csr" class="form-control mb-2" required><select name="type" class="form-select mb-2"><option value="web">Web</option><option value="user">Usuario</option><option value="machine">Máquina</option></select><input type="password" name="ca_password" class="form-control mb-2" placeholder="Password CA" required><button class="btn btn-primary">Firmar</button></form></div>
+    <div id="generar" class="content-section card p-4"><h4>Generar</h4><form action="/generate" method="post"><input type="text" name="cn" class="form-control mb-1" placeholder="Common Name" required><div class="row"><div class="col-6"><input type="text" name="ou" class="form-control mb-1" value="IT" placeholder="OU"></div><div class="col-6"><input type="text" name="o" class="form-control mb-1" value="MiEmpresa" placeholder="Org"></div></div><div class="row"><div class="col-6"><input type="text" name="l" class="form-control mb-1" value="Mexico City" placeholder="Loc"></div><div class="col-6"><input type="text" name="c" class="form-control mb-1" value="MX" placeholder="País"></div></div><select name="type" class="form-select mb-2"><option value="web">Web</option><option value="user">Usuario</option><option value="machine">Máquina</option></select><input type="password" name="ca_password" class="form-control mb-2" placeholder="Password CA" required><button class="btn btn-success">Generar</button></form></div>
+    <div id="visor" class="content-section card p-4"><h4>Visor</h4><form action="/visor" method="post" enctype="multipart/form-data"><textarea name="cert_text" class="form-control mb-2" rows="3" placeholder="Pega certificado..."></textarea><input type="file" name="cert_file" class="form-control mb-2"><button class="btn btn-info text-white">Analizar</button></form></div>
+    <table class="table bg-white shadow-sm mt-4"><thead><tr><th>CN</th><th>Tipo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{% for c in certs %}<tr><td>{{ c.cn }}</td><td>{{ c.cert_type }}</td><td>{{ c.status }}</td><td><a href="/details/{{ c.id }}" class="btn btn-info btn-sm">Detalles</a> <a href="/download/crt/{{ c.cn }}" class="btn btn-success btn-sm">CRT</a> <a href="/download/key/{{ c.cn }}" class="btn btn-warning btn-sm">KEY</a> <a href="/delete/{{ c.id }}" class="btn btn-danger btn-sm" onclick="return confirm('¿Borrar?')">Borrar</a></td></tr>{% endfor %}</tbody></table>
+    <script>function show(id){document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active-section'));document.getElementById(id).classList.add('active-section');}</script>
+</body>
+</html>
